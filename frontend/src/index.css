@@ -1,0 +1,13 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Supprime tout le reste (le :root, le #root, les h1...) 
+   car Tailwind va s'occuper de tout ça proprement via les classes React. */
+
+body {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  background-color: #f8fafc; /* Un gris très léger pour le fond */
+}

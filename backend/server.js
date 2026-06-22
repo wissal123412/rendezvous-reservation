@@ -1,0 +1,60 @@
+const express = require('express')
+const cors = require('cors')
+const helmet = require('helmet')
+const morgan = require('morgan')
+require('dotenv').config()
+
+const { connectDB } = require('./src/config/database')
+const authRoutes                 = require('./src/routes/auth.routes')
+const providerRoutes             = require('./src/routes/provider.routes')
+const serviceRoutes              = require('./src/routes/service.routes')
+const locationRoutes             = require('./src/routes/location.routes')
+const staffRoutes                = require('./src/routes/staff.routes')
+const availabilityRoutes         = require('./src/routes/availability.routes')
+const appointmentRoutes          = require('./src/routes/appointment.routes')
+const customerRoutes             = require('./src/routes/customer.routes')
+const adminRoutes                = require('./src/routes/admin.routes')
+const availabilityExceptionRoutes = require('./src/routes/availabilityException.routes')
+const paymentRoutes              = require('./src/routes/payment.routes')
+const ratingRoutes               = require('./src/routes/rating.routes')
+const notificationRoutes         = require('./src/routes/notification.routes')
+const chatRoutes                 = require('./src/routes/chat.routes')
+const { startCronJobs }          = require('./src/jobs/generateTimeSlots')
+const resourceRoutes = require('./src/routes/resource.routes')
+
+const app = express()
+
+app.use(helmet())
+app.use(cors({ origin: 'http://localhost:5173', credentials: true }))
+app.use(morgan('dev'))
+app.use(express.json())
+app.use(express.urlencoded({ extended: true }))
+
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'OK', message: '🚀 API En ligne' })
+})
+
+app.use('/api/auth',                    authRoutes)
+app.use('/api/provider',                providerRoutes)
+app.use('/api/services',                serviceRoutes)
+app.use('/api/locations',               locationRoutes)
+app.use('/api/staff',                   staffRoutes)
+app.use('/api/availability',            availabilityRoutes)
+app.use('/api/appointments',            appointmentRoutes)
+app.use('/api/customer',                customerRoutes)
+app.use('/api/admin',                   adminRoutes)
+app.use('/api/availability-exceptions', availabilityExceptionRoutes)
+app.use('/api/billing',                 paymentRoutes)
+app.use('/api/ratings',                 ratingRoutes)
+app.use('/api/notifications',           notificationRoutes)
+app.use('/api/chat',                    chatRoutes)
+app.use('/api/resources', resourceRoutes)
+
+const PORT = process.env.PORT || 5000
+
+connectDB().then(() => {
+  app.listen(PORT, () => {
+    console.log(`🚀 Serveur sur http://localhost:${PORT}`)
+  })
+  startCronJobs()
+})
